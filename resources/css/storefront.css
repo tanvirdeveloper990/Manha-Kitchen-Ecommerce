@@ -1,0 +1,89 @@
+@import "tailwindcss" source(none);
+@source "../js/Storefront";
+@theme {
+    --color-ink: #0f172a;
+    --color-olive: #059669;
+    --color-olive-dark: #047857;
+    --color-brand: #059669;
+    --color-brand-dark: #047857;
+    --color-brand-deep: #064e3b;
+    --color-accent: #f59e0b;
+    --color-accent-dark: #d97706;
+    --color-sale: #e11d48;
+    --color-maroon: #059669;
+    --color-maroon-dark: #047857;
+    --color-maroon-light: #6ee7b7;
+    --color-blush: #ecfdf5;
+    --color-stone: #e2e8f0;
+    --color-muted: #64748b;
+    --font-sans: "Figtree", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+    --font-serif: "Cormorant Garamond", Georgia, serif;
+}
+body {
+    margin: 0;
+    background: linear-gradient(rgba(236, 253, 245, 0.6), #f8fafc 420px, #f1f5f9);
+    color: #1e293b;
+    font-family: var(--font-sans);
+}
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+button {
+    cursor: pointer;
+}
+.product-track {
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+}
+.product-track::-webkit-scrollbar {
+    display: none;
+}
+#siteHeader {
+    isolation: isolate;
+}
+#collections {
+    scroll-margin-top: 13rem;
+}
+.swal2-container {
+    z-index: 100;
+}
+@media (prefers-reduced-motion: reduce) {
+    * {
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Keep product images within the same responsive card frame. */
+.product-card-media { position: relative; aspect-ratio: 3 / 4; min-width: 0; overflow: hidden; }
+.product-card-image { position: absolute; inset: 0; display: block; overflow: hidden; }
+.product-card-image .p-img { display: block; width: 100%; height: 100%; max-width: 100%; object-fit: fill; object-position: center; transform: none !important; }
+.product-track > .prod-item { box-sizing: border-box; min-width: 0; flex-grow: 0; }
+.product-card-media { width: 100%; height: auto; padding: 0; }
+
+/* Spinning circle inside a clicked button (see StorefrontLayout.vue). */
+.btn-spinning-relative { position: relative; }
+.btn-spinning { color: transparent !important; pointer-events: none; }
+.btn-spinning > * { opacity: 0 !important; }
+.btn-spinning::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 1.15em;
+    height: 1.15em;
+    max-width: 22px;
+    max-height: 22px;
+    min-width: 14px;
+    min-height: 14px;
+    margin: auto;
+    box-sizing: border-box;
+    border: 2px solid var(--btn-spinner-color, currentColor);
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: btn-spin 0.6s linear infinite;
+    pointer-events: none;
+}
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .btn-spinning::after { animation-duration: 1.4s; }
+}

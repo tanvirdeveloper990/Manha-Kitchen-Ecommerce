@@ -1,0 +1,59 @@
+{
+  "_Profile-Ctw1mhlx.js": {
+    "file": "assets/Profile-Ctw1mhlx.js",
+    "name": "Profile",
+    "css": [
+      "assets/Profile-CxNsbnVK.css"
+    ]
+  },
+  "_Profile-CxNsbnVK.css": {
+    "file": "assets/Profile-CxNsbnVK.css",
+    "src": "_Profile-CxNsbnVK.css"
+  },
+  "node_modules/summernote/dist/font/summernote.eot": {
+    "file": "assets/summernote-jt9apK1s.eot",
+    "src": "node_modules/summernote/dist/font/summernote.eot"
+  },
+  "node_modules/summernote/dist/font/summernote.ttf": {
+    "file": "assets/summernote-BDPkqvsB.ttf",
+    "src": "node_modules/summernote/dist/font/summernote.ttf"
+  },
+  "node_modules/summernote/dist/font/summernote.woff": {
+    "file": "assets/summernote-MGhHcnpK.woff",
+    "src": "node_modules/summernote/dist/font/summernote.woff"
+  },
+  "node_modules/summernote/dist/font/summernote.woff2": {
+    "file": "assets/summernote-tk6LuLER.woff2",
+    "src": "node_modules/summernote/dist/font/summernote.woff2"
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-CuRKglst.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "imports": [
+      "_Profile-Ctw1mhlx.js"
+    ],
+    "css": [
+      "assets/app-Dn_YXXTI.css"
+    ],
+    "assets": [
+      "assets/summernote-jt9apK1s.eot",
+      "assets/summernote-tk6LuLER.woff2",
+      "assets/summernote-MGhHcnpK.woff",
+      "assets/summernote-BDPkqvsB.ttf"
+    ]
+  },
+  "resources/js/storefront.js": {
+    "file": "assets/storefront-BXuuT2OM.js",
+    "name": "storefront",
+    "src": "resources/js/storefront.js",
+    "isEntry": true,
+    "imports": [
+      "_Profile-Ctw1mhlx.js"
+    ],
+    "css": [
+      "assets/storefront-B5IDF385.css"
+    ]
+  }
+}
