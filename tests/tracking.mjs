@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+const local = new Map(); const session = new Map();
+globalThis.document={documentElement:{scrollHeight:2000}};
+globalThis.window={location:{pathname:'/',origin:'https://shop.example'},localStorage:{getItem:k=>local.get(k),setItem:(k,v)=>local.set(k,v)},sessionStorage:{getItem:k=>session.get(k)}};
+const tracking=await import('../resources/js/Storefront/tracking.js');
+let passes=0;const check=(condition,message)=>{assert.ok(condition,message);console.log('PASS: '+message);passes++;};
+const settings={gtm_container_id:'GTM-TEST123'};
+const product={id:7,name:'Silk Saree',price:100,category:'Saree',qty:2,email:'private@example.test',phone:'01700000000',address:'Private address'};
+const events=name=>(window.dataLayer||[]).filter(event=>event.event===name);
+tracking.configureTracking({gtm_container_id:'GTM-invalid'});check(!window.dataLayer,'Invalid ID does not initialize tracking');
+tracking.configureTracking({});check(!window.dataLayer,'Blank ID does not initialize tracking');
+const bootstrapLayer = [];
+window.dataLayer = bootstrapLayer;
+tracking.configureTracking(settings);check(window.dataLayer===bootstrapLayer,'Storefront events reuse the GTM bootstrap data layer');
+const page=(component,url,props={})=>({component:'Storefront/'+component,url,props:{storeSettings:settings,...props}});
+tracking.trackPage(page('Home','/',{products:[product]}));tracking.trackPage(page('Home','/',{products:[product]}));check(events('page_view').length===1,'One page view per navigation');check(events('view_item_list').length===1,'Home product list tracked');
+window.innerHeight=500;
+window.scrollY=1200;
+tracking.trackScroll();
+check(events('scroll').length===0,'Scroll below 90 percent is ignored');
+window.scrollY=1300;
+tracking.trackScroll();tracking.trackScroll();
+check(events('scroll').length===1 && events('scroll')[0].percent_scrolled===90,'90 percent scroll fires once per page');
+tracking.trackPage(page('Category','/categories/7?sort=latest',{category:{name:'Saree'},products:{data:[product]}}));check(events('view_item_list').length===2,'Paginated category list and category event');
+tracking.trackScroll();
+check(events('scroll').length===2,'Scroll tracking resets on navigation');
+tracking.trackPage(page('ProductDetails','/product/7',{product}));check(events('view_item').length===1,'Product detail events');
+tracking.trackCartChange('add_to_cart',product,2);check(events('add_to_cart')[0].ecommerce.value===200,'Add to cart uses quantity and BDT price');
+tracking.trackCartChange('remove_from_cart',product,1);check(events('remove_from_cart').length===1,'Cart removal event');
+session.set('storefront-cart',JSON.stringify([product]));tracking.trackPage(page('Checkout','/checkout'));check(events('begin_checkout')[0].ecommerce.value===200,'Checkout initiation uses cart products');
+tracking.trackPaymentInfo([product],'sslcommerz');check(events('add_payment_info')[0].ecommerce.payment_type==='sslcommerz','Payment selection event');
+const order={id:23,payment_method:'sslcommerz',payment_status:'unpaid',status:'pending',subtotal:200,delivery_fee:80,total:280,items:[{product_id:7,product_name:'Silk Saree',quantity:2,unit_price:100}],phone:'01700000000',email:'Private@Example.test',address:'House 5, Dhaka 1207',customer_name:'Private Customer'};
+tracking.trackPurchase(order,true);check(events('purchase').length===0,'Unpaid online payment does not produce Purchase');
+tracking.trackPurchase({...order,payment_status:'paid',status:'cancelled'},true);check(events('purchase').length===0,'Cancelled order does not produce Purchase');
+tracking.trackPurchase({...order,payment_method:'cash_on_delivery'},false);check(events('purchase').length===0,'Old confirmation is not counted as a new purchase');
+const paid={...order,payment_status:'paid'};tracking.trackPurchase(paid,true);tracking.trackPurchase(paid,true);check(events('purchase').length===1,'Purchase deduplicates repeated calls');check(events('purchase')[0].ecommerce.transaction_id==='10023' && events('purchase')[0].ecommerce.value===280 && events('purchase')[0].ecommerce.shipping===80,'Receipt number and revenue/shipping totals match');
+const refreshed=await import('../resources/js/Storefront/tracking.js?reload=1');refreshed.configureTracking(settings);refreshed.trackPurchase(paid,true);check(events('purchase').length===1,'Purchase deduplicates across page refresh');
+tracking.trackPurchase({...order,id:24,payment_method:'cash_on_delivery'},true);check(events('purchase').length===2,'New COD order produces Purchase');
+const before=(window.dataLayer||[]).length;window.location.pathname='/admin/dashboard';tracking.trackPage(page('Home','/admin/dashboard',{products:[product]}));tracking.trackCartChange('add_to_cart',product,1);check(window.dataLayer.length===before,'Admin does not emit tracking events');window.location.pathname='/';
+const customer=events('purchase')[0].user_data;check(customer.name==='Private Customer' && customer.phone==='01700000000' && customer.address==='House 5, Dhaka 1207' && customer.email==='private@example.test' && !('phone_number' in customer) && customer.first_name==='Private' && customer.last_name==='Customer' && customer.country==='BD' &&events('purchase')[0].ecommerce.payment_type==='sslcommerz' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(events('purchase')[0].order_date),'Purchase has flat user_data (name, phone, address), payment_type and order_date');
+const serialized=JSON.stringify(window.dataLayer.filter(event=>event.event!=='purchase'));check(!serialized.includes('private@example.test') && !serialized.includes('01700000000') && !serialized.includes('Private Customer'),'Other data layer events do not include checkout contact details');
+tracking.configureTracking(settings);tracking.trackPage(page('ProductDetails','/product/7?signature=SECRET_TOKEN',{product}));check(!JSON.stringify(window.dataLayer).includes('SECRET_TOKEN'),'Page location excludes access tokens');
+window.localStorage={getItem:()=>{throw Error('blocked')},setItem:()=>{throw Error('blocked')}};tracking.trackPurchase({...paid,id:25},true);tracking.trackPurchase({...paid,id:25},true);check(events('purchase').filter(event=>event.ecommerce.transaction_id==='10025').length===1,'Blocked storage cannot break checkout or duplicate in-memory purchase');
+const matching = {phone_number:'a'.repeat(64), address:{sha256_first_name:'b'.repeat(64)}};
+tracking.trackPage(page('OrderSuccess','/order-success/10027',{order:{...paid,id:27},clearCart:true,purchaseMatching:matching}));
+const purchase = events('purchase').find(entry => entry.ecommerce.transaction_id === '10027');
+assert.deepEqual(purchase.purchase_matching, matching);
+check(purchase.event_id === 'purchase-10027' && purchase.page_location.startsWith('https://shop.example/'),'Purchase has a shared event ID, page context and hashed GTM matching data');
+tracking.trackPage(page('Home','/'));
+check(window.dataLayer.at(-1).purchase_matching == null && window.dataLayer.at(-1).user_data === null,'Following events clear customer matching state');
+tracking.trackPage(page('Home','/?catalog=1',{products:[product],newArrivals:[product],categorySections:[{id:7,name:'Saree',products:[product]}]}));
+const lists = events('view_item_list').slice(-3).map(event => event.ecommerce);
+assert.deepEqual(lists.map(list => list.item_list_id), ['new_arrival','all_products','category_7']);
+check(lists.every(list => list.items[0].item_list_id === list.item_list_id),'Home emits separate indexed lists');
+tracking.trackItemSelection(product, 2);
+check(events('select_item').at(-1).ecommerce.items[0].quantity === 2,'Selection includes the selected item and quantity');
+tracking.trackShippingInfo([product], 'outside_dhaka');
+check(events('add_shipping_info').at(-1).ecommerce.shipping_tier === 'outside_dhaka' && events('add_shipping_info').at(-1).ecommerce.value === 200,'Delivery change tracks shipping tier and items subtotal');
+tracking.trackPaymentInfo([product], 'sslcommerz', 250, 'SAVE');
+check(events('add_payment_info').at(-1).ecommerce.value === 250 && events('add_payment_info').at(-1).ecommerce.coupon === 'SAVE','Payment tracks the payable total and applied coupon');
+const gtm = JSON.parse(readFileSync(new URL('../gtm/gtm-ecommerce-events-import.json', import.meta.url))).containerVersion;
+const stape = gtm.tag.find(tag => tag.name === 'Stape - Purchase matching');
+const snippet = stape.parameter.find(parameter => parameter.key === 'html').value
+    .replace(/^<script>\s*|\s*<\/script>$/g, '')
+    .replace('{{DLV - event_id}}', 'purchase-10027')
+    .replace('{{Server GTM URL}}', 'https://metrics.example.test/');
+const sends = [];
+runInNewContext(snippet, {
+    URL,
+    document: {cookie:'_fbp=fb.1.123456.987654'},
+    window: {dataLayer:window.dataLayer, fetch:async (url, options) => sends.push({url, body:JSON.parse(options.body)})},
+});
+assert.equal(sends.length, 1);
+assert.equal(sends[0].url, 'https://metrics.example.test/data');
+assert.equal(sends[0].body.event_id, 'purchase-10027');
+assert.deepEqual(sends[0].body.user_data, matching);
+check(sends[0].body.fbp === 'fb.1.123456.987654' && !JSON.stringify(sends).includes('Private Customer'),'Imported Stape tag forwards hashed fields and shares the Purchase ID');
+console.log(passes + ' tracking checks passed. No real network requests were made.');

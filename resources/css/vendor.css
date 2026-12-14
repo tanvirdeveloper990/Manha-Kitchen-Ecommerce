@@ -1,0 +1,78 @@
+/* Shared styles for the vendor panel and the admin vendor screens. */
+.vendor-sidebar-profile { display: flex; align-items: center; gap: 12px; min-width: 0; margin-bottom: 6px; padding: 5px 10px 22px; border-bottom: 1px solid #ffffff12; color: #f3f7f5; text-decoration: none; }
+.vendor-avatar { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; border: 1px solid #f59e0b66; border-radius: 14px; background: #f59e0b22; color: #fcd34d; font-size: 15px; font-weight: 700; }
+.vendor-sidebar-copy { display: grid; gap: 5px; min-width: 0; }
+.vendor-sidebar-copy strong { font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.vendor-sidebar-copy small { color: #94a99e; font-size: 11px; }
+.vendor-nav { display: grid; align-content: start; gap: 2px; }
+.vendor-nav .nav-item { position: relative; width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.vendor-nav-badge { margin-left: auto; border-radius: 999px; background: #f59e0b; padding: 1px 8px; color: #fff; font-size: 11px; font-weight: 700; }
+.vendor-logout { margin-top: 14px; }
+.vendor-commission-chip { border-radius: 999px; background: #ecfdf5; padding: 6px 12px; color: #047857; font-size: 12px; font-weight: 600; white-space: nowrap; }
+
+.vm-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+.vm-stat { display: grid; gap: 6px; padding: 18px 20px; border: 1px solid #e6eae2; border-radius: 14px; background: #fff; }
+.vm-stat small { color: #64748b; font-size: 12px; }
+.vm-stat strong { color: #0f172a; font-size: 24px; font-weight: 700; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+.vm-stat span { color: #94a3b8; font-size: 11px; }
+.vm-stat.highlight { border-color: #a7f3d0; background: linear-gradient(135deg, #ecfdf5, #fff); }
+.vm-stat.highlight strong { color: #047857; }
+.vm-stat.warn strong { color: #b45309; }
+
+.vm-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); gap: 20px; align-items: start; }
+.vm-card { padding: 22px; border: 1px solid #e6eae2; border-radius: 14px; background: #fff; }
+.vm-card + .vm-card { margin-top: 20px; }
+.vm-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.vm-card-head h3 { margin: 0; color: #0f172a; font-size: 16px; font-weight: 650; }
+.vm-card-head p { margin: 4px 0 0; color: #64748b; font-size: 12px; }
+.vm-card-head a { color: #047857; font-size: 13px; font-weight: 600; }
+
+.vm-table-wrap { overflow-x: auto; }
+.vm-table { width: 100%; min-width: 640px; border-collapse: collapse; }
+.vm-table th { padding: 12px 14px; background: #f8fafc; color: #64748b; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-align: left; text-transform: uppercase; white-space: nowrap; }
+.vm-table td { padding: 14px; border-top: 1px solid #f1f5f9; color: #1e293b; font-size: 13px; vertical-align: middle; }
+.vm-table td.num, .vm-table th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vm-table td small { display: block; margin-top: 4px; color: #64748b; font-size: 11px; }
+.vm-table a { color: #047857; font-weight: 600; }
+.vm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.vm-table .vm-actions { flex-wrap: nowrap; }
+.vm-product { display: flex; align-items: center; gap: 12px; min-width: 220px; }
+.vm-product img, .vm-product .vm-thumb { width: 46px; height: 56px; flex: 0 0 46px; border-radius: 8px; background: #f1f5f9; object-fit: cover; }
+
+.vm-badge { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 600; text-transform: capitalize; white-space: nowrap; }
+.vm-badge.pending, .vm-badge.processing, .vm-badge.on_hold { background: #fef3c7; color: #b45309; }
+.vm-badge.approved, .vm-badge.completed { background: #d1fae5; color: #047857; }
+.vm-badge.rejected, .vm-badge.cancelled { background: #fee2e2; color: #b91c1c; }
+.vm-badge.suspended { background: #e2e8f0; color: #334155; }
+.vm-badge.courier, .vm-badge.on_the_way { background: #dbeafe; color: #1d4ed8; }
+
+.vm-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.vm-tabs a { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e2e8f0; border-radius: 999px; background: #fff; padding: 7px 14px; color: #475569; font-size: 13px; font-weight: 500; }
+.vm-tabs a.active { border-color: #059669; background: #059669; color: #fff; }
+.vm-tabs a span { border-radius: 999px; background: #f1f5f9; padding: 0 7px; color: #334155; font-size: 11px; }
+.vm-tabs a.active span { background: #ffffff33; color: #fff; }
+
+.vm-note { margin-top: 6px; border-radius: 8px; background: #fef2f2; padding: 8px 10px; color: #b91c1c; font-size: 12px; line-height: 1.5; }
+.vm-note.info { background: #eff6ff; color: #1d4ed8; }
+.vm-empty { padding: 40px 20px; color: #64748b; text-align: center; }
+.vm-empty h3 { margin: 10px 0 6px; color: #0f172a; font-size: 16px; }
+
+.vm-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.vm-form .full { grid-column: 1 / -1; }
+.vm-form textarea { width: 100%; resize: vertical; }
+.vm-form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; padding-top: 18px; border-top: 1px solid #f1f5f9; }
+
+.vm-dialog-backdrop { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: #0f172a80; }
+.vm-dialog { width: min(460px, 100%); border-radius: 16px; background: #fff; padding: 24px; box-shadow: 0 24px 60px #0f172a40; }
+.vm-dialog h3 { margin: 0 0 6px; color: #0f172a; font-size: 18px; }
+.vm-dialog p { margin: 0 0 16px; color: #64748b; font-size: 13px; line-height: 1.6; }
+.vm-dialog .field { margin-bottom: 14px; }
+.vm-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+.vendor-line { line-height: 1.6; }
+.vendor-line a { color: #047857; font-weight: 600; }
+
+@media (max-width: 1100px) { .vm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vm-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .vm-stats { grid-template-columns: 1fr 1fr; gap: 10px; } .vm-stat strong { font-size: 19px; } .vm-form { grid-template-columns: 1fr; } .vendor-commission-chip { display: none; } }
+.vendor-shell .back-link, .back-link { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 18px; color: #64748b; font-size: 13px; }
+.back-link:hover { color: #047857; }
